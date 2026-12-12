@@ -30,6 +30,7 @@ const tableLayer = svg.querySelector('#tables') as SVGGElement;
 function handle(message: HostMessage): void {
   switch (message.type) {
     case 'load':
+      if ($('progress').hidden) setStatus(''); // index progress stays until the host clears it
       void load(message.diagram);
       break;
     case 'catalog':
