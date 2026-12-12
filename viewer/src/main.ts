@@ -98,7 +98,7 @@ function render(): void {
   for (const box of boxes.values()) {
     const p = positions.get(box.table.name);
     if (p) { box.x = p.x; box.y = p.y; }
-    tableLayer.appendChild(drawTable(box));
+    drawTable(box);
   }
   drawEdges();
   applyView();
@@ -107,7 +107,8 @@ function render(): void {
 
 function drawTable(box: TableBox): SVGGElement {
   const t = box.table;
-  const g = el('g', { class: 'table' + (selected.has(t.name) ? ' selected' : ''), transform: `translate(${box.x},${box.y})`, 'data-table': t.name });
+  // Attached first: text can only be measured (and shortened) once it is in the document.
+  const g = el('g', { class: 'table' + (selected.has(t.name) ? ' selected' : ''), transform: `translate(${box.x},${box.y})`, 'data-table': t.name }, tableLayer);
   el('rect', { class: 'table-body', width: box.w, height: box.h, rx: 4 }, g);
   el('path', { class: 'table-header', d: `M0,4 a4,4 0 0 1 4,-4 h${box.w - 8} a4,4 0 0 1 4,4 v${HEADER_H - 4} h${-box.w} z` }, g);
   const title = text(g, 10, HEADER_H / 2 + 1, t.name, 'table-title');
@@ -125,7 +126,7 @@ function drawTable(box: TableBox): SVGGElement {
     const name = text(row, 30, ROW_H / 2 + 1, f.name + (f.mandatory ? ' *' : ''), 'field-name');
     const type = text(row, box.w - 8, ROW_H / 2 + 1, f.type ?? '', 'field-type');
     fit(type, Math.max(40, box.w / 2 - 24));
-    fit(name, box.w - 40 - type.getComputedTextLength());
+    fit(name, box.w - 30 - 8 - 10 - type.getComputedTextLength());
     const ft = el('title', {}, row);
     ft.textContent = `${f.name}: ${f.type ?? ''}${f.mandatory ? ' (mandatory)' : ''}${f.clustered ? ' (clustered index)' : ''}${f.extension ? ' (extension field)' : ''}`;
   });
@@ -554,5 +555,19 @@ onMessage(handle);
 if (hosted) {
   send({ type: 'ready' });
 } else {
-  void loadSample(handle);
+  // Browser only: ?focus=CustTable&zoom=0.6 opens the sample at a table (used for screenshots).
+  void loadSample(handle).then(() => {
+    const params = new URLSearchParams(location.search);
+    const focus = params.get('focus');
+    if (!focus) return;
+    setTimeout(() => {
+      const box = boxes.get(focus);
+      if (!box) return;
+      const rect = svg.getBoundingClientRect();
+      view.k = Number(params.get('zoom') ?? '0.8');
+      view.x = rect.width * 0.6 - (box.x + box.w / 2) * view.k;
+      view.y = 40 - box.y * view.k;
+      applyView();
+    }, 300);
+  });
 }

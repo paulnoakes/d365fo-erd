@@ -1,62 +1,91 @@
-# d365fo-entity-schema
-This is a Visual Studio extension to generate an [entity relation schema](https://waywo.co.uk/2021/12/20/entity-relationship-diagrams/) for Microsoft Dynamics 365 Finance and Operations (D365FO) using Database Markup Language ([DBML](https://www.dbml.org/home/))
+# d365fo-erd: entity relationship diagrams for D365FO in Visual Studio
 
-There is also an [online ERD generator](https://daxonline.org/d365/entity-relation-schema.html) which is useful if you don't have access to a development environment.
+**D365FO ER Diagram** is a Visual Studio extension. It draws entity relationship diagrams of Dynamics 365 Finance and Operations (D365FO) tables in a window inside Visual Studio.
 
-The extension allows you to modify the generated schema by
- - Adding / Removing individual tables
- - Adding all tables that have an inbound relation to the selected table
- - Adding all tables that have an outbound relation from the selected table
- - Adding all related tables for all tables in the list
- - Ignoring staging tables
- - Ignoring self references
- - Reducing the complexity of the schema by only including key fields
+> "ER" in this project means *entity relationship*. It is not related to Electronic Reporting.
 
-See this [blog](https://waywo.co.uk/2021/12/20/entity-relationship-diagrams/) for further details and example usage.
+![The diagram window in Visual Studio](docs/images/viewer.png)
 
-You can use a tool such as [dbdiagram.io](https://dbdiagram.io/d) to render the resulting DBML.
+## What it does
+- Reads tables, fields, keys and relations from the D365FO metadata that Visual Studio uses. Table extensions and their fields are included.
+- Adds tables one at a time, or:
+  - the tables that a table points at (outward relations),
+  - the tables that point at a table (inward relations),
+  - the tables that relate to two or more tables in the diagram,
+  - all tables in a model. The model list shows display names, for example "Application Suite (Foundation)".
+- Shows keys only, standard fields, or all fields. Extension fields are in italics.
+- Draws each relation from field to field, with a crow's foot on the "many" side.
+- Makes the layout automatically. You can drag tables, and the diagram keeps their positions.
+- Ignores staging and temporary tables and self references, if you want.
+- Saves diagrams as `*.erd.json` files. You can keep these files in source control.
+- Exports to SVG, PNG, [DBML](https://dbml.dbdiagram.io/home/) (for [dbdiagram.io](https://dbdiagram.io/d)) and Azure DevOps wiki markdown.
+- Opens a table in the D365FO table designer from the diagram.
+- Uses the light or dark colours of the Visual Studio theme.
 
-![image](https://github.com/noakesey/d365fo-entity-schema/assets/10977494/24226fc3-2a8b-4149-9cf7-135029fb8728)
+## Requirements
+- Visual Studio 2022 (17.x) or Visual Studio 2026 (18.x), 64-bit.
+- The Dynamics 365 Finance and Operations development tools for Visual Studio.
+- The WebView2 runtime. Windows and Visual Studio usually install it.
 
-The extension is accessible from the _Generate entity relation schema_ menu from  the Dynamics 365 Addins menu or from the table designer.
+## Install
+1. Download `Waywo.Erd.Vsix.vsix` from the releases page.
+2. Close Visual Studio.
+3. Double-click the `.vsix` file and follow the installer.
 
-![image](https://github.com/noakesey/d365fo-entity-schema/assets/10977494/bef505a6-e4f8-4a60-8597-80865984058c)
+To remove it, use **Extensions > Manage Extensions** in Visual Studio.
 
-## Installation
+## Use
+The commands are on **Extensions > D365FO ER Diagram**:
 
-Download the Waywo.DbSchema.Addin.dll from [Releases](https://github.com/noakesey/d365fo-entity-schema/releases). Unblock the .dll once downloaded (right click and view properties in file explorer.)
+| Command | What it does |
+|---|---|
+| New ER Diagram (`Ctrl+Shift+Alt+E`) | Opens an empty diagram window. |
+| ER Diagram for Active Table | Opens a diagram for the table in the active designer, or the table you selected in Solution Explorer. |
+| Open ER Diagram... | Opens a saved `*.erd.json` file. |
+| Diagnostics | Shows the metadata, WebView2 and relation index status. Use it when something does not work. |
 
-### Virtual Machine Experience
-If you are installing this AddIn to Visual Studio within a Cloud Hosted Development Environment, you need to update the DynamicsDevConfig.xml file in your _Documents\Visual Studio Dynamics 365_ folder like this:
+In the diagram window:
+- Type a table name in the side panel and select **Add table**.
+- Right-click a table to add its inward or outward tables, remove it, or open it in the designer.
+- Drag the background to pan. Use the mouse wheel to zoom. **F** fits the diagram to the window.
+- Select tables with Shift or Ctrl and press **Delete** to remove them.
+- **Ctrl+S** saves the diagram.
 
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<DynamicsDevConfig xmlns:i="http://www.w3.org/2001/XMLSchema-instance" 
-                   xmlns="http://schemas.microsoft.com/dynamics/2012/03/development/configuration"> 	    
-  <AddInPaths xmlns:d2p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"> 		 
-      <d2p1:string>C:\D365CustomAddins</d2p1:string> 	
-  </AddInPaths>   
-</DynamicsDevConfig> 
-```
+The commands also accept arguments in the Command Window, for example `D365FOERDiagram.New CustTable` or `D365FOERDiagram.Open C:\Diagrams\Customers.erd.json`.
 
-You can then copy the Waywo.DBSchema.AddIn.dll file to the folder specified above (create the folder or change the path as necessary) and then restart Visual Studio.
-
-### Unified Developer Experience
-If you are installing this AddIn to Visual Studio under the Unified Developer experience (i.e. you have installed Visual Studio locally) then you will need to copy the Waywo.DBSchema.AddIn.dll file directly to the Visual Studio D365FO AddIn folder which will be somewhere like the following depending on the edition and version of Visual Studio you have installed:
-
-```C:\Program Files\Microsoft Visual Studio\2022\Professional\Common7\IDE\Extensions\jalba1yr.dr0\AddinExtensions```
-
-If the  _jalba1yr.dr0_ folder doesn't exist, you can find the correct folder, by using file explorer to search for Microsoft.Dynamics.Framework.Tools.AddIns.Common under C:\Program Files\Microsoft Visual Studio\2022\Professional\Common7\IDE\Extensions.
+### Inward relations and the relation index
+To find the tables that point at a table, the extension must read the relations of all tables one time. On a standard environment this takes about 3 minutes. It runs in the background, and the status bar shows the progress. The result is kept in `%LOCALAPPDATA%\Waywo\Erd`. In later sessions it loads in about 2 seconds, and only the changed tables are read again.
 
 ## Build
-The referenced libraries will be in a folder similar to the following, depending on the platform version:
-```
-C:\Program Files\Microsoft Visual Studio\2022\Professional\Common7\IDE\Extensions\XXXXXXXX.YYY\
-```
-It's important to build with the libraries included with Visual Studio rather than the libraries in the AOS folder.
+You need Visual Studio 2022 or 2026 with the "Visual Studio extension development" workload, the D365FO development tools, and Node.js 20 or later.
 
-It seems safe to ignore the following error message:
-```
-Error	NU1101	Unable to find package Microsoft.Dynamics.AX.Metadata.Core. No packages exist with this id in source(s): Microsoft Visual Studio Offline Packages.
+```powershell
+& "C:\Program Files\Microsoft Visual Studio\2022\Professional\MSBuild\Current\Bin\MSBuild.exe" d365fo-erd.sln -restore -p:Configuration=Release
 ```
 
+- The build finds the D365FO tools assemblies in the Visual Studio extensions folder. To use a different folder, set `-p:D365ToolsPath=<folder>`.
+- The VSIX build also builds the viewer (`npm ci` and `npm run build` in `viewer/`).
+- Press F5 on `Waywo.Erd.Vsix` to start the Visual Studio experimental instance with the extension.
+
+### Projects
+| Folder | Contents |
+|---|---|
+| `src/Waywo.Erd.Core` | The model, the diagram rules, the exporters and the `.erd.json` format. It has no D365FO or Visual Studio references. |
+| `src/Waywo.Erd.D365` | Reads tables and relations from the D365FO metadata provider, and keeps the relation index. |
+| `src/Waywo.Erd.Vsix` | The Visual Studio package, the commands and the WebView2 tool window. |
+| `viewer` | The diagram viewer: TypeScript, SVG and [ELK](https://eclipse.dev/elk/) for the layout. |
+| `tests` | NUnit tests. `Waywo.Erd.D365.Tests` needs a D365FO environment. |
+
+### Work on the viewer in a browser
+```powershell
+cd viewer
+npm ci
+npm run build
+python -m http.server 5317 --directory dist
+```
+Then open `http://localhost:5317`. Outside Visual Studio, the viewer shows `viewer/sample/sample-diagram.json`. To make the sample again from your environment, run the `WriteSample` test in `Waywo.Erd.D365.Tests`.
+
+## History
+Version 1 was a D365FO add-in DLL. It made DBML or wiki text from a dialog, and you pasted the DBML into dbdiagram.io to see the diagram. Version 2 is a standard Visual Studio extension with its own diagram window. It keeps the same rules for which tables and relations to add.
+
+There is also an [online ERD generator](https://daxonline.org/d365/entity-relation-schema.html), which you can use when you do not have a development environment.
