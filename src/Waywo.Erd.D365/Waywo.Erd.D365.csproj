@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>Waywo.Erd.D365</RootNamespace>
+    <D365CopyLocal>false</D365CopyLocal>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Waywo.Erd.Core\Waywo.Erd.Core.csproj" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <D365Reference Include="Microsoft.Dynamics.AX.Metadata" />
+    <D365Reference Include="Microsoft.Dynamics.AX.Metadata.Core" />
+    <D365Reference Include="Microsoft.Dynamics.AX.Xpp.AxShared" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Waywo.Erd.D365.Tests" />
+  </ItemGroup>
+  <Import Project="..\..\build\D365Tools.targets" />
+</Project>
