@@ -40,6 +40,66 @@ namespace Waywo.Erd.D365
         /// <summary>True once the inbound-relation index is loaded or built.</summary>
         public bool IsIndexed => index != null;
 
+        /// <summary>Folders that hold packages (Module\Model\AxTable\*.xml). Used to find a table's file.</summary>
+        public IList<string> MetadataRoots { get; set; } = new List<string>();
+
+        /// <summary>Every table name, sorted.</summary>
+        public IReadOnlyList<string> AllTableNames() =>
+            TableNames().Values.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+
+        /// <summary>Model name -> display name (for example Foundation -> Application Suite).</summary>
+        public IDictionary<string, string> ModelDisplayNames()
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var model in ListModels())
+            {
+                try
+                {
+                    var info = provider.ModelManifest.Read(model);
+                    if (info != null && !string.IsNullOrEmpty(info.DisplayName))
+                    {
+                        result[model] = info.DisplayName;
+                    }
+                }
+                catch (Exception)
+                {
+                    // leave it out; the picker shows the name
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>The AxTable XML file of a table, or null when it is not under any of the MetadataRoots.</summary>
+        public string FindTableFile(string table)
+        {
+            var canonical = ResolveTableName(table);
+            if (canonical == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                foreach (var info in provider.Tables.GetModelInfo(canonical) ?? Enumerable.Empty<Microsoft.Dynamics.AX.Metadata.MetaModel.ModelInfo>())
+                {
+                    foreach (var root in MetadataRoots.Where(r => !string.IsNullOrEmpty(r)))
+                    {
+                        var file = System.IO.Path.Combine(root, info.Module, info.Name, "AxTable", canonical + ".xml");
+                        if (System.IO.File.Exists(file))
+                        {
+                            return file;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            return null;
+        }
+
         /// <summary>What the last BuildIndex did, for logs: "loaded", "updated N objects" or "built".</summary>
         public string IndexStatus { get; private set; }
 

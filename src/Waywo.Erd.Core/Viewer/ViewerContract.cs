@@ -17,6 +17,20 @@ namespace Waywo.Erd.Viewer
     {
         /// <summary>"keys", "standard" or "all".</summary>
         public string FieldMode { get; set; } = "keys";
+        public bool IgnoreStaging { get; set; } = true;
+        public bool IgnoreSelfReferences { get; set; }
+        public bool SimplifyTypes { get; set; }
+        public bool MarkMandatory { get; set; }
+    }
+
+    /// <summary>Names for the add-table box and the model picker.</summary>
+    public class ViewerCatalog
+    {
+        public List<string> Tables { get; set; } = new List<string>();
+        public List<string> Models { get; set; } = new List<string>();
+
+        /// <summary>Model name -> display name, where they differ.</summary>
+        public Dictionary<string, string> ModelLabels { get; set; } = new Dictionary<string, string>();
     }
 
     public class ViewerTable
@@ -72,6 +86,11 @@ namespace Waywo.Erd.Viewer
         public string FieldMode { get; set; }
         public string Format { get; set; }
         public string Data { get; set; }
+
+        /// <summary>Test automation only: a file to save or export to without a dialog. The host ignores it unless test mode is on.</summary>
+        public string Path { get; set; }
+        public string Model { get; set; }
+        public ViewerOptions Options { get; set; }
     }
 
     public static class ViewerMessageTypes
@@ -88,9 +107,19 @@ namespace Waywo.Erd.Viewer
         public const string FieldModeChanged = "fieldModeChanged";
         public const string Export = "export";
         public const string RequestExport = "requestExport";
+        public const string AddModel = "addModel";
+        public const string Clear = "clear";
+        public const string SetOptions = "setOptions";
+        public const string Save = "save";
+        public const string SaveAs = "saveAs";
+        public const string Refresh = "refresh";
+        public const string LogText = "log";         // {data}: a line for the support log
 
         // host -> viewer
-        public const string Load = "load";
-        public const string Theme = "theme";
+        public const string Load = "load";           // {diagram}
+        public const string Theme = "theme";         // {dark, colors}
+        public const string Status = "status";       // {text, progress?}  progress 0..100, absent = no bar; text "" clears
+        public const string Catalog = "catalog";     // {catalog}
+        public const string Error = "error";         // {text}
     }
 }

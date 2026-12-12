@@ -14,7 +14,7 @@ namespace Waywo.Erd.Viewer
             var result = new ViewerDiagram
             {
                 Name = diagram.Name,
-                Options = new ViewerOptions { FieldMode = FieldModeToString(diagram.Options.FieldMode) }
+                Options = ToViewer(diagram.Options)
             };
 
             foreach (var table in model.Tables)
@@ -48,6 +48,36 @@ namespace Waywo.Erd.Viewer
             }).ToList();
 
             return result;
+        }
+
+        public static ViewerOptions ToViewer(DiagramOptions options) => new ViewerOptions
+        {
+            FieldMode = FieldModeToString(options.FieldMode),
+            IgnoreStaging = options.IgnoreStaging,
+            IgnoreSelfReferences = options.IgnoreSelfReferences,
+            SimplifyTypes = options.SimplifyTypes,
+            MarkMandatory = options.MarkMandatory
+        };
+
+        /// <summary>Copies viewer options onto the diagram. Returns true when the tables must be read again (types changed).</summary>
+        public static bool ApplyOptions(DiagramOptions target, ViewerOptions options)
+        {
+            if (options == null)
+            {
+                return false;
+            }
+
+            bool reread = target.SimplifyTypes != options.SimplifyTypes;
+            if (TryParseFieldMode(options.FieldMode, out var mode))
+            {
+                target.FieldMode = mode;
+            }
+
+            target.IgnoreStaging = options.IgnoreStaging;
+            target.IgnoreSelfReferences = options.IgnoreSelfReferences;
+            target.SimplifyTypes = options.SimplifyTypes;
+            target.MarkMandatory = options.MarkMandatory;
+            return reread;
         }
 
         public static void ApplyPositions(Diagram diagram, IDictionary<string, ViewerPosition> positions)

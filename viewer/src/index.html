@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'">
+  <title>ER Diagram</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="toolbar">
+    <button id="btn-panel" class="icon" title="Show or hide the side panel">☰</button>
+    <div class="group">
+      <button id="btn-save" title="Save the diagram (Ctrl+S)">Save</button>
+    </div>
+    <div class="group seg" role="group" aria-label="Fields">
+      <button data-mode="keys" title="Keys and related fields only">Keys</button>
+      <button data-mode="standard" title="Standard fields, no extension fields">Standard</button>
+      <button data-mode="all" title="All fields">All</button>
+    </div>
+    <div class="group">
+      <button id="btn-layout" title="Arrange all tables again">Re-layout</button>
+      <button id="btn-fit" title="Fit the diagram to the window (F)">Fit</button>
+      <span id="zoom" class="muted">100%</span>
+    </div>
+    <div class="group">
+      <span class="muted">Export</span>
+      <button id="btn-svg">SVG</button>
+      <button id="btn-png">PNG</button>
+      <button id="btn-dbml">DBML</button>
+      <button id="btn-wiki">Wiki</button>
+    </div>
+    <div class="spacer"></div>
+    <input id="search" type="search" placeholder="Find in diagram" spellcheck="false">
+  </header>
+
+  <aside id="panel">
+    <section>
+      <h2>Add</h2>
+      <div class="combo">
+        <input id="add-table" type="text" placeholder="Table name" spellcheck="false" autocomplete="off">
+        <div id="suggestions" hidden></div>
+      </div>
+      <button id="btn-add" class="primary">Add table</button>
+      <select id="model"><option value="">Choose a model...</option></select>
+      <button id="btn-model">Add all tables in model</button>
+      <button id="btn-related" title="Add the tables that relate to two or more tables in the diagram">Add related tables</button>
+    </section>
+    <section>
+      <h2>Options</h2>
+      <label><input id="opt-staging" type="checkbox"> Ignore staging and temporary tables</label>
+      <label><input id="opt-self" type="checkbox"> Ignore self references</label>
+      <label><input id="opt-simple" type="checkbox"> Simple data types</label>
+      <label><input id="opt-mandatory" type="checkbox"> Mandatory fields first</label>
+      <button id="btn-refresh" title="Read the tables again from the metadata">Refresh from metadata</button>
+    </section>
+    <section class="grow">
+      <h2>Tables <span id="table-count" class="badge-count">0</span></h2>
+      <div id="table-list"></div>
+      <button id="btn-clear">Remove all</button>
+    </section>
+  </aside>
+
+  <main id="canvas">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" class="grid-dot"></circle>
+        </pattern>
+      </defs>
+      <rect class="grid" width="100%" height="100%" fill="url(#grid)"></rect>
+      <g id="viewport">
+        <g id="edges"></g>
+        <g id="tables"></g>
+      </g>
+    </svg>
+    <div id="empty" hidden>
+      <p>No tables yet.</p>
+      <p class="muted">Add a table from the side panel, or right-click a table to add the tables it points at.</p>
+    </div>
+    <div id="menu" hidden></div>
+    <div id="toast" hidden></div>
+  </main>
+
+  <footer id="status">
+    <span id="status-text"></span>
+    <div id="progress" hidden><div id="progress-fill"></div></div>
+  </footer>
+
+  <script src="viewer.js"></script>
+</body>
+</html>

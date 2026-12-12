@@ -1,0 +1,81 @@
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <!-- Build with Visual Studio's MSBuild (the VSSDK targets need it), not dotnet build. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>Waywo.Erd.Vsix</RootNamespace>
+    <AssemblyName>Waywo.Erd.Vsix</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <GeneratePkgDefFile>true</GeneratePkgDefFile>
+    <UseCodebase>true</UseCodebase>
+    <IncludeAssemblyInVSIXContainer>true</IncludeAssemblyInVSIXContainer>
+    <IncludeDebugSymbolsInVSIXContainer>true</IncludeDebugSymbolsInVSIXContainer>
+    <IncludeDebugSymbolsInLocalVSIXDeployment>true</IncludeDebugSymbolsInLocalVSIXDeployment>
+    <CopyBuildOutputToOutputDirectory>true</CopyBuildOutputToOutputDirectory>
+    <CopyOutputSymbolsToOutputDirectory>true</CopyOutputSymbolsToOutputDirectory>
+    <StartAction>Program</StartAction>
+    <StartProgram>$(DevEnvDir)devenv.exe</StartProgram>
+    <StartArguments>/rootsuffix Exp</StartArguments>
+    <D365CopyLocal>false</D365CopyLocal>
+    <NoWarn>$(NoWarn);VSTHRD010</NoWarn>
+    <!-- The D365 assemblies are built against newer VS libraries; Visual Studio's binding redirects settle that at run time. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.0.32112.339" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="17.14.2094" PrivateAssets="all" />
+    <!-- Visual Studio 2022 and 2026 ship WebView2 and redirect older versions to theirs; do not ship our own. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2210.55" ExcludeAssets="runtime;native;build;buildTransitive" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Design" />
+    <Reference Include="System.ComponentModel.Composition" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Waywo.Erd.Core\Waywo.Erd.Core.csproj" />
+    <ProjectReference Include="..\Waywo.Erd.D365\Waywo.Erd.D365.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <D365Reference Include="Microsoft.Dynamics.AX.Metadata" />
+    <D365Reference Include="Microsoft.Dynamics.Framework.Tools.Core.17.0" />
+    <D365Reference Include="Microsoft.Dynamics.Framework.Tools.MetaModel.Core.17.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="source.extension.vsixmanifest" SubType="Designer" />
+    <VSCTCompile Include="ErdPackage.vsct" ResourceName="Menus.ctmenu" />
+    <Content Include="Resources\Icon.png" IncludeInVSIX="true" />
+    <Content Include="..\..\LICENSE.txt" Link="LICENSE.txt" IncludeInVSIX="true" Condition="Exists('..\..\LICENSE.txt')" />
+  </ItemGroup>
+
+  <!-- The viewer (TypeScript) is built with npm and packed as the Viewer folder. Set SkipViewerBuild=true to use viewer/dist as it is. -->
+  <PropertyGroup>
+    <ViewerDir>$(MSBuildThisFileDirectory)..\..\viewer\</ViewerDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ViewerSource Include="$(ViewerDir)src\**\*;$(ViewerDir)package.json;$(ViewerDir)scripts\**\*" />
+  </ItemGroup>
+  <Target Name="BuildViewer" BeforeTargets="AssignTargetPaths" Condition="'$(SkipViewerBuild)' != 'true'" Inputs="@(ViewerSource)" Outputs="$(ViewerDir)dist\viewer.js">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ViewerDir)" Condition="!Exists('$(ViewerDir)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(ViewerDir)" />
+  </Target>
+  <Target Name="AddViewerContent" AfterTargets="BuildViewer" BeforeTargets="AssignTargetPaths">
+    <Error Condition="!Exists('$(ViewerDir)dist\index.html')" Text="The viewer is not built. Run 'npm ci' and 'npm run build' in viewer/." />
+    <ItemGroup>
+      <Content Include="$(ViewerDir)dist\**\*" Exclude="$(ViewerDir)dist\sample\**;$(ViewerDir)dist\*.LEGAL.txt" Link="Viewer\%(RecursiveDir)%(Filename)%(Extension)" IncludeInVSIX="true" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Visual Studio already loads Newtonsoft.Json 13. -->
+  <ItemGroup>
+    <SuppressFromVsix Include="Newtonsoft.Json.dll" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets" Condition="'$(VSToolsPath)' != '' and Exists('$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets')" />
+  <Import Project="..\..\build\D365Tools.targets" />
+</Project>

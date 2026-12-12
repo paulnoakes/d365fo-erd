@@ -89,3 +89,29 @@ namespace Waywo.Erd.Tests
         public void FieldMode_RejectsJunk() => Assert.That(ViewerMapper.TryParseFieldMode("7", out _), Is.False);
     }
 }
+
+namespace Waywo.Erd.Tests
+{
+    public class ViewerOptionsTests
+    {
+        [Test]
+        public void Options_RoundTripThroughViewer()
+        {
+            var options = new DiagramOptions { FieldMode = FieldMode.Standard, IgnoreStaging = false, MarkMandatory = true };
+            var json = Json.Serialize(new { type = "setOptions", options = ViewerMapper.ToViewer(options) });
+            Assert.That(json, Does.Contain("\"fieldMode\":\"standard\"").And.Contain("\"ignoreStaging\":false"));
+
+            var message = Json.Deserialize<ViewerMessage>(json);
+            var target = new DiagramOptions();
+            var reread = ViewerMapper.ApplyOptions(target, message.Options);
+
+            Assert.That(reread, Is.False);
+            Assert.That(target.FieldMode, Is.EqualTo(FieldMode.Standard));
+            Assert.That(target.IgnoreStaging, Is.False);
+            Assert.That(target.MarkMandatory, Is.True);
+
+            message.Options.SimplifyTypes = true;
+            Assert.That(ViewerMapper.ApplyOptions(target, message.Options), Is.True, "type change needs a re-read");
+        }
+    }
+}
