@@ -83,6 +83,26 @@ python -m http.server 5317 --directory dist
 ```
 Then open `http://localhost:5317`. Outside Visual Studio, the viewer shows `viewer/sample/sample-diagram.json`. To make the sample again from your environment, run the `WriteSample` test in `Waywo.Erd.D365.Tests`.
 
+## Publish to the Visual Studio Marketplace
+The files for the Marketplace listing are in `marketplace/`:
+- `publishManifest.json`: the publisher ID, the internal name, the categories and the overview page.
+- `overview.md`: the text of the Marketplace page. It is a short version of this README.
+- `Publish-Marketplace.ps1`: builds the Release VSIX, checks the manifests and publishes.
+
+Before the first publish:
+1. Create a publisher at https://marketplace.visualstudio.com/manage. Put its ID in `publishManifest.json` (`"publisher"`). Its display name must be the same as `Publisher="..."` in `source.extension.vsixmanifest`.
+2. Create an Azure DevOps personal access token with "All accessible organizations" and the scope **Marketplace > Manage**.
+
+Then run:
+```powershell
+.\marketplace\Publish-Marketplace.ps1 -Check
+$env:VSMARKETPLACE_PAT = '<token>'
+.\marketplace\Publish-Marketplace.ps1
+```
+`-Check` builds and checks, but does not publish. Before each new release, increase `Version` in `source.extension.vsixmanifest`.
+
+VsixPublisher 17.14 stops at start with a `System.Memory` load error, because its binding redirects do not match the DLLs it ships. The script runs a copy of it with corrected redirects, in `%LOCALAPPDATA%\Waywo\Erd\VsixPublisher`.
+
 ## History
 Version 1 was a D365FO add-in DLL. It made DBML or wiki text from a dialog, and you pasted the DBML into dbdiagram.io to see the diagram. Version 2 is a standard Visual Studio extension with its own diagram window. It keeps the same rules for which tables and relations to add.
 
