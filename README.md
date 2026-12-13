@@ -89,3 +89,11 @@ Then open `http://localhost:5317`. Outside Visual Studio, the viewer shows `view
 Version 1 was a D365FO add-in DLL. It made DBML or wiki text from a dialog, and you pasted the DBML into dbdiagram.io to see the diagram. Version 2 is a standard Visual Studio extension with its own diagram window. It keeps the same rules for which tables and relations to add.
 
 There is also an [online ERD generator](https://daxonline.org/d365/entity-relation-schema.html), which you can use when you do not have a development environment.
+
+## Licence
+d365fo-erd uses the [Functional Source License, version 1.1, MIT Future License](LICENSE.md) (FSL-1.1-MIT). This is a "Fair Source" licence:
+- You can use, change and share the code, for your own work, for your company's internal work, and for professional services to clients.
+- You cannot use the code to offer a commercial product or service that competes with d365fo-erd.
+- Two years after each version is released, that version is also available under the MIT licence.
+
+The viewer includes [elkjs](https://github.com/kieler/elkjs) without changes, under the Eclipse Public License 2.0. Its licence is in the viewer folder of the extension.

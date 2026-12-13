@@ -49,7 +49,6 @@
     <None Include="source.extension.vsixmanifest" SubType="Designer" />
     <VSCTCompile Include="ErdPackage.vsct" ResourceName="Menus.ctmenu" />
     <Content Include="Resources\Icon.png" IncludeInVSIX="true" />
-    <Content Include="..\..\LICENSE.txt" Link="LICENSE.txt" IncludeInVSIX="true" Condition="Exists('..\..\LICENSE.txt')" />
   </ItemGroup>
 
   <!-- The viewer (TypeScript) is built with npm and packed as the Viewer folder. Set SkipViewerBuild=true to use viewer/dist as it is. -->
@@ -67,6 +66,14 @@
     <Error Condition="!Exists('$(ViewerDir)dist\index.html')" Text="The viewer is not built. Run 'npm ci' and 'npm run build' in viewer/." />
     <ItemGroup>
       <Content Include="$(ViewerDir)dist\**\*" Exclude="$(ViewerDir)dist\sample\**;$(ViewerDir)dist\*.LEGAL.txt" Link="Viewer\%(RecursiveDir)%(Filename)%(Extension)" IncludeInVSIX="true" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The VSIX licence must be a .txt file at the root of the package. Copy LICENSE.md as LICENSE.txt. -->
+  <Target Name="AddLicence" BeforeTargets="AssignTargetPaths">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\..\LICENSE.md" DestinationFiles="$(IntermediateOutputPath)LICENSE.txt" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <Content Include="$(IntermediateOutputPath)LICENSE.txt" Link="LICENSE.txt" IncludeInVSIX="true" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
 

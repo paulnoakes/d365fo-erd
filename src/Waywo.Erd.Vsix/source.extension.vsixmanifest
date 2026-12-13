@@ -5,6 +5,7 @@
     <DisplayName>D365FO ER Diagram</DisplayName>
     <Description xml:space="preserve">Entity relationship diagrams for Dynamics 365 Finance and Operations tables, drawn inside Visual Studio. Add tables, follow inward and outward relations, drag the layout, and export to SVG, PNG, DBML or Azure DevOps wiki markdown.</Description>
     <MoreInfo>https://github.com/paulnoakes/d365fo-erd</MoreInfo>
+    <License>LICENSE.txt</License>
     <Icon>Resources\Icon.png</Icon>
     <Tags>D365FO, Dynamics 365, Finance and Operations, X++, ERD, entity relationship, diagram, DBML</Tags>
   </Metadata>
