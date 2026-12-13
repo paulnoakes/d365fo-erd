@@ -1,8 +1,6 @@
 # d365fo-erd: entity relationship diagrams for D365FO in Visual Studio
 
-**D365FO ER Diagram** is a Visual Studio extension. It draws entity relationship diagrams of Dynamics 365 Finance and Operations (D365FO) tables in a window inside Visual Studio.
-
-> "ER" in this project means *entity relationship*. It is not related to Electronic Reporting.
+**D365FO ERD** is a Visual Studio extension. It draws entity relationship diagrams of Dynamics 365 Finance and Operations (D365FO) tables in a window inside Visual Studio.
 
 ![The diagram window in Visual Studio](docs/images/viewer.png)
 
@@ -87,8 +85,6 @@ Then open `http://localhost:5317`. Outside Visual Studio, the viewer shows `view
 
 ## History
 Version 1 was a D365FO add-in DLL. It made DBML or wiki text from a dialog, and you pasted the DBML into dbdiagram.io to see the diagram. Version 2 is a standard Visual Studio extension with its own diagram window. It keeps the same rules for which tables and relations to add.
-
-There is also an [online ERD generator](https://daxonline.org/d365/entity-relation-schema.html), which you can use when you do not have a development environment.
 
 ## Licence
 d365fo-erd uses the [Functional Source License, version 1.1, MIT Future License](LICENSE.md) (FSL-1.1-MIT). This is a "Fair Source" licence:
