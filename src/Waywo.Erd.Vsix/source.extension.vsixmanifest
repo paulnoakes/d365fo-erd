@@ -7,7 +7,7 @@
     <MoreInfo>https://github.com/paulnoakes/d365fo-erd</MoreInfo>
     <License>LICENSE.txt</License>
     <Icon>Resources\Icon.png</Icon>
-    <Tags>D365FO, Dynamics 365, Finance and Operations, X++, ERD, entity relationship, diagram, DBML</Tags>
+    <Tags>D365FO;Dynamics 365;Finance and Operations;X++;ERD;entity relationship;diagram;DBML</Tags>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,19.0)">

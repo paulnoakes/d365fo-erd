@@ -76,6 +76,10 @@ Write-Host "Extension : $($vsix.PackageManifest.Metadata.DisplayName) $($identit
 Write-Host "Publisher : $($publish.publisher) (display name in VSIX: $($identity.Publisher))"
 Write-Host "Listing   : https://marketplace.visualstudio.com/items?itemName=$($publish.publisher).$($publish.identity.internalName)"
 if ($publish.identity.internalName -match '[\s-]') { throw 'internalName cannot contain spaces or hyphens.' }
+# The Marketplace splits <Tags> on semicolons, and each tag can have at most 50 characters.
+foreach ($tag in ($vsix.PackageManifest.Metadata.Tags -split ';')) {
+    if ($tag.Trim().Length -gt 50) { throw "Tag too long (max 50 characters, separate tags with ';'): $tag" }
+}
 foreach ($asset in $publish.assetFiles) {
     if (-not (Test-Path (Join-Path $PSScriptRoot $asset.pathOnDisk))) { throw "Missing asset file: $($asset.pathOnDisk)" }
 }
