@@ -1,0 +1,103 @@
+<#
+.SYNOPSIS
+Builds the Release VSIX and publishes it to the Visual Studio Marketplace.
+
+.DESCRIPTION
+Before the first run:
+1. Create a publisher at https://marketplace.visualstudio.com/manage.
+   - Put its ID in publishManifest.json ("publisher").
+   - Its display name must be the same as Publisher="..." in src\Waywo.Erd.Vsix\source.extension.vsixmanifest.
+2. Create an Azure DevOps personal access token: Organization "All accessible organizations",
+   scope Marketplace > Manage. Put it in the VSMARKETPLACE_PAT environment variable, or give -Token.
+
+Use -Check to build and check everything without publishing.
+
+.EXAMPLE
+.\marketplace\Publish-Marketplace.ps1 -Check
+
+.EXAMPLE
+$env:VSMARKETPLACE_PAT = '<token>'; .\marketplace\Publish-Marketplace.ps1
+#>
+[CmdletBinding()]
+param(
+    [string]$Token = $env:VSMARKETPLACE_PAT,
+    [switch]$Check,
+    [switch]$SkipBuild
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+$manifestPath = Join-Path $PSScriptRoot 'publishManifest.json'
+$vsixManifestPath = Join-Path $root 'src\Waywo.Erd.Vsix\source.extension.vsixmanifest'
+$vsixPath = Join-Path $root 'src\Waywo.Erd.Vsix\bin\Release\net48\Waywo.Erd.Vsix.vsix'
+
+function Find-VsTool([string]$relative) {
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    foreach ($vs in & $vswhere -products * -requires Microsoft.Component.MSBuild -property installationPath) {
+        $p = Join-Path $vs $relative
+        if (Test-Path $p) { return $p }
+    }
+    throw "Cannot find $relative in any Visual Studio installation."
+}
+
+# VsixPublisher 17.14 crashes at start: its config redirects System.Memory and System.Buffers
+# to 4.0.5.0, but the DLLs it ships are 4.0.2.0. Run a copy whose redirects match the DLLs.
+function Get-FixedVsixPublisher([string]$binDir) {
+    $copy = Join-Path $env:LOCALAPPDATA 'Waywo\Erd\VsixPublisher'
+    if (Test-Path $copy) { Remove-Item $copy -Recurse -Force }
+    New-Item -ItemType Directory $copy | Out-Null
+    Get-ChildItem $binDir -File | Copy-Item -Destination $copy
+    Copy-Item (Join-Path $binDir 'lib') (Join-Path $copy 'lib') -Recurse
+
+    $configPath = Join-Path $copy 'VsixPublisher.exe.config'
+    [xml]$config = Get-Content $configPath -Raw
+    $ns = New-Object Xml.XmlNamespaceManager $config.NameTable
+    $ns.AddNamespace('a', 'urn:schemas-microsoft-com:asm.v1')
+    foreach ($dep in $config.SelectNodes('//a:dependentAssembly', $ns)) {
+        $name = $dep.SelectSingleNode('a:assemblyIdentity', $ns).name
+        $dll = Get-ChildItem $copy -Recurse -Filter "$name.dll" | Select-Object -First 1
+        if (-not $dll) { continue }
+        $actual = [Reflection.AssemblyName]::GetAssemblyName($dll.FullName).Version.ToString()
+        $redirect = $dep.SelectSingleNode('a:bindingRedirect', $ns)
+        if ($redirect.newVersion -ne $actual) {
+            Write-Host "Fixing VsixPublisher redirect: $name $($redirect.newVersion) -> $actual"
+            $redirect.newVersion = $actual
+        }
+    }
+    $config.Save($configPath)
+    return (Join-Path $copy 'VsixPublisher.exe')
+}
+
+# 1. Check the two manifests agree.
+$publish = Get-Content $manifestPath -Raw | ConvertFrom-Json
+[xml]$vsix = Get-Content $vsixManifestPath -Raw
+$identity = $vsix.PackageManifest.Metadata.Identity
+Write-Host "Extension : $($vsix.PackageManifest.Metadata.DisplayName) $($identity.Version)"
+Write-Host "Publisher : $($publish.publisher) (display name in VSIX: $($identity.Publisher))"
+Write-Host "Listing   : https://marketplace.visualstudio.com/items?itemName=$($publish.publisher).$($publish.identity.internalName)"
+if ($publish.identity.internalName -match '[\s-]') { throw 'internalName cannot contain spaces or hyphens.' }
+foreach ($asset in $publish.assetFiles) {
+    if (-not (Test-Path (Join-Path $PSScriptRoot $asset.pathOnDisk))) { throw "Missing asset file: $($asset.pathOnDisk)" }
+}
+if (-not (Test-Path (Join-Path $PSScriptRoot $publish.overview))) { throw "Missing overview: $($publish.overview)" }
+
+# 2. Build the Release VSIX.
+if (-not $SkipBuild) {
+    $msbuild = Find-VsTool 'MSBuild\Current\Bin\MSBuild.exe'
+    & $msbuild (Join-Path $root 'src\Waywo.Erd.Vsix\Waywo.Erd.Vsix.csproj') /restore /p:Configuration=Release /v:m /nologo
+    if ($LASTEXITCODE -ne 0) { throw "The build failed (exit code $LASTEXITCODE)." }
+}
+if (-not (Test-Path $vsixPath)) { throw "No VSIX at $vsixPath." }
+Write-Host "VSIX      : $vsixPath ($([math]::Round((Get-Item $vsixPath).Length / 1KB)) KB)"
+
+if ($Check) {
+    Write-Host 'Check done. Nothing was published.'
+    return
+}
+
+# 3. Publish.
+if (-not $Token) { throw 'No token. Set VSMARKETPLACE_PAT or give -Token.' }
+$publisher = Get-FixedVsixPublisher (Split-Path (Find-VsTool 'VSSDK\VisualStudioIntegration\Tools\Bin\VsixPublisher.exe'))
+& $publisher publish -payload $vsixPath -publishManifest $manifestPath -personalAccessToken $Token -ignoreWarnings 'VSIXValidatorWarning01,VSIXValidatorWarning02'
+if ($LASTEXITCODE -ne 0) { throw "VsixPublisher failed (exit code $LASTEXITCODE)." }
+Write-Host 'Published. The Marketplace checks the upload before the extension is visible.'
