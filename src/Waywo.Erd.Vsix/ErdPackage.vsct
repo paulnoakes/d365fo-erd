@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+  <Include href="KnownImageIds.vsct" />
+
+  <Commands package="guidErdPackage">
+    <Menus>
+      <Menu guid="guidErdCommandSet" id="ErdMenu" priority="0x0100" type="Menu">
+        <Parent guid="guidErdCommandSet" id="ExtensionsMenuGroup" />
+        <Strings>
+          <ButtonText>D365FO ER Diagram</ButtonText>
+          <CanonicalName>D365FOERDiagram</CanonicalName>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <Group guid="guidErdCommandSet" id="ExtensionsMenuGroup" priority="0x0600">
+        <Parent guid="guidVsMainMenu" id="ExtensionsMenu" />
+      </Group>
+      <Group guid="guidErdCommandSet" id="ErdMenuGroup" priority="0x0100">
+        <Parent guid="guidErdCommandSet" id="ErdMenu" />
+      </Group>
+      <Group guid="guidErdCommandSet" id="ErdMenuToolsGroup" priority="0x0200">
+        <Parent guid="guidErdCommandSet" id="ErdMenu" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidErdCommandSet" id="cmdNewDiagram" priority="0x0100" type="Button">
+        <Parent guid="guidErdCommandSet" id="ErdMenuGroup" />
+        <Icon guid="ImageCatalogGuid" id="DatabaseSchema" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>AllowParams</CommandFlag>
+        <Strings>
+          <ButtonText>New ER Diagram</ButtonText>
+          <CanonicalName>New</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidErdCommandSet" id="cmdDiagramForActiveTable" priority="0x0101" type="Button">
+        <Parent guid="guidErdCommandSet" id="ErdMenuGroup" />
+        <Icon guid="ImageCatalogGuid" id="Table" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <Strings>
+          <ButtonText>ER Diagram for Active Table</ButtonText>
+          <CanonicalName>ForActiveTable</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidErdCommandSet" id="cmdOpenDiagram" priority="0x0102" type="Button">
+        <Parent guid="guidErdCommandSet" id="ErdMenuGroup" />
+        <Icon guid="ImageCatalogGuid" id="OpenFolder" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>AllowParams</CommandFlag>
+        <Strings>
+          <ButtonText>Open ER Diagram...</ButtonText>
+          <CanonicalName>Open</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidErdCommandSet" id="cmdDiagnostics" priority="0x0100" type="Button">
+        <Parent guid="guidErdCommandSet" id="ErdMenuToolsGroup" />
+        <Icon guid="ImageCatalogGuid" id="StatusInformation" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>AllowParams</CommandFlag>
+        <Strings>
+          <ButtonText>Diagnostics</ButtonText>
+          <CanonicalName>Diagnostics</CanonicalName>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <CommandPlacements>
+    <!-- Right-click on a file in Solution Explorer (D365FO project items included). -->
+    <CommandPlacement guid="guidErdCommandSet" id="cmdDiagramForActiveTable" priority="0x0600">
+      <Parent guid="guidSHLMainMenu" id="IDG_VS_CTXT_ITEM_OPEN" />
+    </CommandPlacement>
+  </CommandPlacements>
+
+  <KeyBindings>
+    <KeyBinding guid="guidErdCommandSet" id="cmdDiagramForActiveTable" editor="guidVSStd97" key1="E" mod1="Control Shift Alt" />
+  </KeyBindings>
+
+  <Symbols>
+    <!-- Same GUID as guidSHLMainMenu; the 17.0 SDK headers do not define the Extensions menu id. -->
+    <GuidSymbol name="guidVsMainMenu" value="{d309f791-903f-11d0-9efc-00a0c911004f}">
+      <IDSymbol name="ExtensionsMenu" value="0x0091" />
+    </GuidSymbol>
+    <GuidSymbol name="guidErdPackage" value="{b6f4a2d1-6c3e-4f7a-9a51-3e0d9c8b7a42}" />
+    <GuidSymbol name="guidErdCommandSet" value="{e3a1c5f7-2b4d-4e6f-8a9c-1d3f5b7e9a20}">
+      <IDSymbol name="ExtensionsMenuGroup" value="0x1000" />
+      <IDSymbol name="ErdMenu" value="0x1001" />
+      <IDSymbol name="ErdMenuGroup" value="0x1002" />
+      <IDSymbol name="ErdMenuToolsGroup" value="0x1003" />
+      <IDSymbol name="cmdNewDiagram" value="0x0100" />
+      <IDSymbol name="cmdDiagramForActiveTable" value="0x0101" />
+      <IDSymbol name="cmdOpenDiagram" value="0x0102" />
+      <IDSymbol name="cmdDiagnostics" value="0x0103" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

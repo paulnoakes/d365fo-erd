@@ -1,0 +1,29 @@
+<Project>
+  <!--
+    References to the D365FO developer tools assemblies, which ship inside the Visual Studio extension
+    "DynamicsFnO.DeveloperTools" in a folder with a random name. Set D365ToolsPath to override the search.
+    Projects list the assemblies they need as <D365Reference Include="Microsoft.Dynamics.AX.Metadata" />.
+    D365CopyLocal=true copies them to the output (tests); the VSIX uses the copies already loaded by Visual Studio.
+  -->
+  <ItemGroup Condition="'$(D365ToolsPath)' == ''">
+    <_D365ToolsProbe Include="$(ProgramW6432)\Microsoft Visual Studio\2022\*\Common7\IDE\Extensions\*\Microsoft.Dynamics.Framework.Tools.Core.17.0.dll" />
+    <_D365ToolsProbe Include="$(ProgramW6432)\Microsoft Visual Studio\18\*\Common7\IDE\Extensions\*\Microsoft.Dynamics.Framework.Tools.Core.17.0.dll" />
+  </ItemGroup>
+
+  <Target Name="AddD365References" BeforeTargets="ResolveAssemblyReferences" Condition="'@(D365Reference)' != ''">
+    <PropertyGroup Condition="'$(D365ToolsPath)' == ''">
+      <_D365ToolsFirst>%(_D365ToolsProbe.FullPath)</_D365ToolsFirst>
+      <D365ToolsPath Condition="'$(_D365ToolsFirst)' != ''">$([System.IO.Path]::GetDirectoryName('$(_D365ToolsFirst)'))</D365ToolsPath>
+    </PropertyGroup>
+    <Error Condition="'$(D365ToolsPath)' == '' or !Exists('$(D365ToolsPath)')"
+           Text="D365FO developer tools not found. Install them in Visual Studio, or set D365ToolsPath to the extension folder that holds Microsoft.Dynamics.Framework.Tools.Core.17.0.dll." />
+    <Message Importance="normal" Text="D365 tools: $(D365ToolsPath)" />
+    <ItemGroup>
+      <Reference Include="%(D365Reference.Identity)">
+        <HintPath>$(D365ToolsPath)\%(D365Reference.Identity).dll</HintPath>
+        <Private>$(D365CopyLocal)</Private>
+        <SpecificVersion>false</SpecificVersion>
+      </Reference>
+    </ItemGroup>
+  </Target>
+</Project>
