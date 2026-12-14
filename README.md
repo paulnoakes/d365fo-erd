@@ -26,11 +26,19 @@
 - The WebView2 runtime. Windows and Visual Studio usually install it.
 
 ## Install
-1. Download `Waywo.Erd.Vsix.vsix` from the releases page.
+From the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=waywo.D365FOERDiagram):
+1. In Visual Studio, select **Extensions > Manage Extensions**.
+2. Search for "D365FO ER Diagram" and select **Install**.
+3. Close Visual Studio to finish the installation.
+
+Visual Studio updates the extension when a new version is on the Marketplace.
+
+Or install the file:
+1. Download `Waywo.Erd.Vsix.vsix` from the [releases page](https://github.com/paulnoakes/d365fo-erd/releases).
 2. Close Visual Studio.
 3. Double-click the `.vsix` file and follow the installer.
 
-To remove it, use **Extensions > Manage Extensions** in Visual Studio.
+To remove the extension, use **Extensions > Manage Extensions** in Visual Studio.
 
 ## Use
 The commands are on **Extensions > D365FO ER Diagram**:
