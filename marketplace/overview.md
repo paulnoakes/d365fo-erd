@@ -1,30 +1,57 @@
-# D365FO ER Diagram
+<!-- Made from README.md by Publish-Marketplace.ps1. Edit README.md, not this file. -->
+# d365fo-erd: entity relationship diagrams for D365FO in Visual Studio
 
-Entity relationship diagrams of Dynamics 365 Finance and Operations (D365FO) tables, in a window inside Visual Studio.
-
-> "ER" here means *entity relationship*. It is not related to Electronic Reporting.
+**D365FO ER Diagram** is a Visual Studio extension. It draws entity relationship diagrams of Dynamics 365 Finance and Operations (D365FO) tables in a window inside Visual Studio.
 
 ![The diagram window in Visual Studio](images/viewer.png)
 
 ## What it does
-- Reads tables, fields, keys and relations from the D365FO metadata that Visual Studio uses, including table extensions.
-- Adds one table, the tables it points at (outward), the tables that point at it (inward), or all tables in a model.
+- Reads tables, fields, keys and relations from the D365FO metadata that Visual Studio uses. Table extensions and their fields are included.
+- Adds tables one at a time, or:
+  - the tables that a table points at (outward relations),
+  - the tables that point at a table (inward relations),
+  - the tables that relate to two or more tables in the diagram,
+  - all tables in a model. The model list shows display names, for example "Application Suite (Foundation)".
+- Shows keys only, standard fields, or all fields. Extension fields are in italics.
 - Draws each relation from field to field, with a crow's foot on the "many" side.
 - Makes the layout automatically. You can drag tables, and the diagram keeps their positions.
-- Shows keys only, standard fields or all fields.
-- Saves diagrams as `*.erd.json` files that you can keep in source control.
-- Exports to SVG, PNG, DBML (for dbdiagram.io) and Azure DevOps wiki markdown.
+- Ignores staging and temporary tables and self references, if you want.
+- Saves diagrams as `*.erd.json` files. You can keep these files in source control.
+- Exports to SVG, PNG, [DBML](https://dbml.dbdiagram.io/home/) (for [dbdiagram.io](https://dbdiagram.io/d)) and Azure DevOps wiki markdown.
 - Opens a table in the D365FO table designer from the diagram.
-- Follows the light or dark Visual Studio theme.
+- Uses the light or dark colours of the Visual Studio theme.
 
 ## Requirements
-- Visual Studio 2022 (17.x) or 2026 (18.x), 64-bit.
+- Visual Studio 2022 (17.x) or Visual Studio 2026 (18.x), 64-bit.
 - The Dynamics 365 Finance and Operations development tools for Visual Studio.
+- The WebView2 runtime. Windows and Visual Studio usually install it.
 
 ## Use
-Go to **Extensions > D365FO ER Diagram > New ER Diagram** (`Ctrl+Shift+Alt+E`), type a table name in the side panel, and select **Add table**. Right-click a table to add its inward or outward tables.
+The commands are on **Extensions > D365FO ER Diagram**:
 
-The first time you add inward tables, the extension reads the relations of all tables. This takes about 3 minutes in the background. Later sessions load the result in about 2 seconds.
+| Command | What it does |
+|---|---|
+| New ER Diagram (`Ctrl+Shift+Alt+E`) | Opens an empty diagram window. |
+| ER Diagram for Active Table | Opens a diagram for the table in the active designer, or the table you selected in Solution Explorer. |
+| Open ER Diagram... | Opens a saved `*.erd.json` file. |
+| Diagnostics | Shows the metadata, WebView2 and relation index status. Use it when something does not work. |
+
+In the diagram window:
+- Type a table name in the side panel and select **Add table**.
+- Right-click a table to add its inward or outward tables, remove it, or open it in the designer.
+- Drag the background to pan. Use the mouse wheel to zoom. **F** fits the diagram to the window.
+- Select tables with Shift or Ctrl and press **Delete** to remove them.
+- **Ctrl+S** saves the diagram.
+
+The commands also accept arguments in the Command Window, for example `D365FOERDiagram.New CustTable` or `D365FOERDiagram.Open C:\Diagrams\Customers.erd.json`.
+
+### Inward relations and the relation index
+To find the tables that point at a table, the extension must read the relations of all tables one time. On a standard environment this takes about 3 minutes. It runs in the background, and the status bar shows the progress. The result is kept in `%LOCALAPPDATA%\Waywo\Erd`. In later sessions it loads in about 2 seconds, and only the changed tables are read again.
 
 ## Licence
-[Functional Source License 1.1, MIT Future License](https://github.com/paulnoakes/d365fo-erd/blob/main/LICENSE.md). You can use the extension for your own work, your company's work and client work. You cannot use the code in a competing commercial product.
+d365fo-erd uses the [Functional Source License, version 1.1, MIT Future License](https://github.com/paulnoakes/d365fo-erd/blob/main/LICENSE.md) (FSL-1.1-MIT). This is a "Fair Source" licence:
+- You can use, change and share the code, for your own work, for your company's internal work, and for professional services to clients.
+- You cannot use the code to offer a commercial product or service that competes with d365fo-erd.
+- Two years after each version is released, that version is also available under the MIT licence.
+
+The viewer includes [elkjs](https://github.com/kieler/elkjs) without changes, under the Eclipse Public License 2.0. Its licence is in the viewer folder of the extension.

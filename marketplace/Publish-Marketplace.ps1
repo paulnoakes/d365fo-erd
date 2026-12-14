@@ -22,7 +22,8 @@ $env:VSMARKETPLACE_PAT = '<token>'; .\marketplace\Publish-Marketplace.ps1
 param(
     [string]$Token = $env:VSMARKETPLACE_PAT,
     [switch]$Check,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$OverviewOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -68,6 +69,25 @@ function Get-FixedVsixPublisher([string]$binDir) {
     return (Join-Path $copy 'VsixPublisher.exe')
 }
 
+# The Marketplace page is made from README.md: the text before the first section, plus the sections
+# below. Build, development and publishing sections are left out. Relative links are made absolute,
+# and README images are mapped to the assets in publishManifest.json.
+$overviewSections = @('What it does', 'Requirements', 'Use', 'Licence')
+function Update-Overview([string]$readmePath, [string]$overviewPath, [string]$repoUrl) {
+    $lines = [IO.File]::ReadAllLines($readmePath)
+    $out = New-Object System.Collections.Generic.List[string]
+    $keep = $true
+    foreach ($line in $lines) {
+        if ($line -match '^## (.+)$') { $keep = $overviewSections -contains $Matches[1].Trim() }
+        if ($keep) { $out.Add($line) }
+    }
+    $text = ($out -join "`n").Trim() + "`n"
+    $text = $text -replace '\]\(docs/images/', '](images/'
+    $text = [regex]::Replace($text, '\]\((?!https?:|#|images/)([^)]+)\)', { param($m) "]($repoUrl/blob/main/$($m.Groups[1].Value))" })
+    $header = "<!-- Made from README.md by Publish-Marketplace.ps1. Edit README.md, not this file. -->`n"
+    [IO.File]::WriteAllText($overviewPath, $header + $text, (New-Object Text.UTF8Encoding $false))
+}
+
 # 1. Check the two manifests agree.
 $publish = Get-Content $manifestPath -Raw | ConvertFrom-Json
 [xml]$vsix = Get-Content $vsixManifestPath -Raw
@@ -83,7 +103,9 @@ foreach ($tag in ($vsix.PackageManifest.Metadata.Tags -split ';')) {
 foreach ($asset in $publish.assetFiles) {
     if (-not (Test-Path (Join-Path $PSScriptRoot $asset.pathOnDisk))) { throw "Missing asset file: $($asset.pathOnDisk)" }
 }
-if (-not (Test-Path (Join-Path $PSScriptRoot $publish.overview))) { throw "Missing overview: $($publish.overview)" }
+Update-Overview (Join-Path $root 'README.md') (Join-Path $PSScriptRoot $publish.overview) $publish.repo
+Write-Host "Overview  : $($publish.overview), made from README.md"
+if ($OverviewOnly) { return }
 
 # 2. Build the Release VSIX.
 if (-not $SkipBuild) {

@@ -86,7 +86,7 @@ Then open `http://localhost:5317`. Outside Visual Studio, the viewer shows `view
 ## Publish to the Visual Studio Marketplace
 The files for the Marketplace listing are in `marketplace/`:
 - `publishManifest.json`: the publisher ID, the internal name, the categories and the overview page.
-- `overview.md`: the text of the Marketplace page. It is a short version of this README.
+- `overview.md`: the text of the Marketplace page. The script makes it from this README each time it runs: the introduction and the sections "What it does", "Requirements", "Use" and "Licence". Edit this README, not `overview.md`. To make only the overview, run `.\marketplace\Publish-Marketplace.ps1 -OverviewOnly`.
 - `Publish-Marketplace.ps1`: builds the Release VSIX, checks the manifests and publishes.
 
 Before the first publish:
