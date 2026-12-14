@@ -109,12 +109,26 @@ if ($OverviewOnly) { return }
 
 # 2. Build the Release VSIX.
 if (-not $SkipBuild) {
+    # The VSSDK does not always rewrite its copy of the manifest in obj when the source changes,
+    # so a new version or tag list can be lost. Delete the copy to make the build write it again.
+    Remove-Item (Join-Path $root 'src\Waywo.Erd.Vsix\obj\Release\net48\extension.vsixmanifest') -ErrorAction SilentlyContinue
     $msbuild = Find-VsTool 'MSBuild\Current\Bin\MSBuild.exe'
     & $msbuild (Join-Path $root 'src\Waywo.Erd.Vsix\Waywo.Erd.Vsix.csproj') /restore /p:Configuration=Release /v:m /nologo
     if ($LASTEXITCODE -ne 0) { throw "The build failed (exit code $LASTEXITCODE)." }
 }
 if (-not (Test-Path $vsixPath)) { throw "No VSIX at $vsixPath." }
 Write-Host "VSIX      : $vsixPath ($([math]::Round((Get-Item $vsixPath).Length / 1KB)) KB)"
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [IO.Compression.ZipFile]::OpenRead($vsixPath)
+try {
+    $reader = New-Object IO.StreamReader($zip.GetEntry('extension.vsixmanifest').Open())
+    [xml]$built = $reader.ReadToEnd()
+    $reader.Close()
+} finally { $zip.Dispose() }
+$builtVersion = $built.PackageManifest.Metadata.Identity.Version
+if ($builtVersion -ne $identity.Version) {
+    throw "The VSIX has version $builtVersion, but source.extension.vsixmanifest has $($identity.Version). Build again without -SkipBuild."
+}
 
 if ($Check) {
     Write-Host 'Check done. Nothing was published.'
