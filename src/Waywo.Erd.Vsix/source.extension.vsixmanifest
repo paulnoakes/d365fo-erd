@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="Waywo.D365FO.Erd.7c1e5a52-3f0b-4c1e-9d0a-2a6f4b5e8d11" Version="2.0.0" Language="en-US" Publisher="Waywo" />
+    <Identity Id="Waywo.D365FO.Erd.7c1e5a52-3f0b-4c1e-9d0a-2a6f4b5e8d11" Version="2.0.1" Language="en-US" Publisher="Waywo" />
     <DisplayName>D365FO ER Diagram</DisplayName>
     <Description xml:space="preserve">Entity relationship diagrams for Dynamics 365 Finance and Operations tables, drawn inside Visual Studio. Add tables, follow inward and outward relations, drag the layout, and export to SVG, PNG, DBML or Azure DevOps wiki markdown.</Description>
     <MoreInfo>https://github.com/paulnoakes/d365fo-erd</MoreInfo>
